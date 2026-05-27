@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">SEPL EMP</string>
+    <string name="title_activity_main">SEPL EMP</string>
+    <string name="package_name">com.sepl.emp</string>
+    <string name="custom_url_scheme">com.sepl.emp</string>
+</resources>

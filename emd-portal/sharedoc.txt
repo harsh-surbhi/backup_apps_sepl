@@ -1,0 +1,341 @@
+SHARE IMPLEMENTATION DOCUMENTATION
+
+Project Area
+- Frontend: React + TypeScript
+- Main implementation file: frontend/src/components/letters/ViewLettersPage.tsx
+
+What I am doing
+1) Generate a real PDF from letter HTML
+   - I render the letter in a hidden off-screen container.
+   - I convert each rendered page to canvas using html2canvas.
+   - I assemble canvases into a PDF using jspdf.
+   - Output is a valid PDF binary and then a File object (application/pdf).
+
+2) Enable native file sharing
+   - I use the Web Share API (navigator.share).
+   - I include files: [pdfFile] in the share payload.
+   - I check support via navigator.canShare before calling share.
+
+3) Improve desktop compatibility
+   - Some desktop targets (Outlook/Gmail share target) reject direct browser File objects.
+   - To improve reliability, I re-prepare file as:
+     File -> blob URL -> fetch blob -> new File
+   - I validate file name and file size > 0 before sharing.
+
+4) Add fallback behavior if desktop share target fails
+   - If file-share is unsupported/rejected:
+     - Open mail composer (mailto) with subject/body and letter link.
+     - Trigger PDF download so user can manually attach the file.
+
+5) Keep Download and Share independent
+   - Separate loading states:
+     - downloadingLetterId
+     - sharingLetterId
+   - Separate buttons and spinner states so each action behaves independently.
+
+Technology Used
+- React (UI and state handling)
+- TypeScript (strict typing and safer share flow)
+- html2canvas (HTML page to canvas image)
+- jspdf (canvas images to PDF)
+- Web Share API (native share sheet with file attachments)
+- Blob/File APIs (binary file handling and compatibility re-packaging)
+- mailto fallback + browser download fallback
+
+How share is enabled (end-to-end)
+A) User clicks Share
+B) Load letter detail and render hidden printable pages
+C) Build PDF from rendered pages
+D) Create/validate PDF File object
+E) Try navigator.share({ title, text, files:[file] })
+F) If unsupported/fails on desktop target, open mail composer + download PDF
+
+Result
+- Mobile share targets usually attach file directly.
+- Desktop share targets that fail are handled with a safe fallback path.
+
+Basic Code (functions used)
+
+1) State for separate button loading
+
+const [downloadingLetterId, setDownloadingLetterId] = useState<number | null>(null);
+const [sharingLetterId, setSharingLetterId] = useState<number | null>(null);
+const [shareError, setShareError] = useState('');
+
+
+2) Generate PDF file from rendered pages
+
+const generateLetterPdfFile = async (letter: LetterSummary) => {
+   const detailResponse = await lettersApi.get(letter.id);
+   const detail: LetterDetail = detailResponse.data;
+
+   setPdfRenderData(detail); // hidden render container
+
+   const pages = Array.from(
+      pdfRenderRef.current?.querySelectorAll('.sepl-letter-page') || []
+   );
+
+   if (pages.length === 0) {
+      throw new Error('Could not render page content.');
+   }
+
+   const [{ default: jsPDF }, { default: html2canvas }] = await Promise.all([
+      import('jspdf'),
+      import('html2canvas'),
+   ]);
+
+   const pdf = new jsPDF({ orientation: 'portrait', unit: 'pt', format: 'a4' });
+
+   let first = true;
+   for (const page of pages) {
+      const canvas = await html2canvas(page as HTMLElement, {
+         scale: 2,
+         useCORS: true,
+         backgroundColor: '#ffffff',
+      });
+      if (!first) pdf.addPage('a4', 'portrait');
+      pdf.addImage(canvas.toDataURL('image/png'), 'PNG', 0, 0, 595.28, 841.89);
+      first = false;
+   }
+
+   const bytes = pdf.output('arraybuffer');
+   const fileName = `${letter.file_name || letter.letter_number || `letter-${letter.id}`}.pdf`;
+   const pdfFile = new File([new Uint8Array(bytes)], fileName, {
+      type: 'application/pdf',
+      lastModified: Date.now(),
+   });
+
+   if (!pdfFile.name || pdfFile.size <= 0) {
+      throw new Error('Generated PDF is empty/invalid.');
+   }
+
+   return { pdfFile, fileName };
+};
+
+
+3) Re-prepare file for better desktop compatibility
+
+const preparePdfFileFromUrl = async (pdfUrl: string, preferredFileName = 'letter.pdf') => {
+   const response = await fetch(pdfUrl, { method: 'GET', cache: 'no-store' });
+   if (!response.ok) throw new Error(`Failed to fetch PDF (${response.status}).`);
+
+   const blob = await response.blob();
+   if (!blob || blob.size <= 0) throw new Error('Fetched PDF blob is empty.');
+
+   const finalName = preferredFileName.toLowerCase().endsWith('.pdf')
+      ? preferredFileName
+      : `${preferredFileName}.pdf`;
+
+   const file = new File([blob], finalName, {
+      type: 'application/pdf',
+      lastModified: Date.now(),
+   });
+
+   if (!file.name || file.size <= 0) throw new Error('Prepared file invalid.');
+   return file;
+};
+
+
+4) Native share function
+
+const executeNativeShare = async (file: File, subjectLine: string, shareText: string) => {
+   const nav = navigator as Navigator & {
+      canShare?: (data: ShareData) => boolean;
+      share?: (data: ShareData) => Promise<void>;
+   };
+
+   if (!nav.share) return { shared: false, reason: 'native-share-unavailable' as const };
+
+   const payload: ShareData = {
+      title: subjectLine,
+      text: shareText,
+      files: [file],
+   };
+
+   const canShareFiles = nav.canShare?.(payload) ?? false;
+   if (!canShareFiles) return { shared: false, reason: 'file-share-not-supported' as const };
+
+   await nav.share(payload);
+   return { shared: true as const };
+};
+
+
+5) Desktop fallback (mailto + auto download)
+
+const handleDesktopShareFallback = (file: File, subjectLine: string, shareLink: string) => {
+   const body = encodeURIComponent(`Please review this letter.\n\nOpen: ${shareLink}`);
+   const subject = encodeURIComponent(subjectLine || 'SEPL Letter');
+   window.open(`mailto:?subject=${subject}&body=${body}`, '_self');
+
+   const blobUrl = URL.createObjectURL(file);
+   const a = document.createElement('a');
+   a.href = blobUrl;
+   a.download = file.name || 'letter.pdf';
+   document.body.appendChild(a);
+   a.click();
+   document.body.removeChild(a);
+   setTimeout(() => URL.revokeObjectURL(blobUrl), 1500);
+};
+
+
+6) Main share handler used on Share button click
+
+const shareLetter = async (letter: LetterSummary) => {
+   setShareError('');
+   setSharingLetterId(letter.id);
+
+   const shareLink = `${window.location.origin}/?page=letters-view&letterId=${letter.id}`;
+   const subjectLine = letter.subject || letter.file_name || 'SEPL Letter';
+   const shareText = `Please review this letter.\n\nSubject: ${subjectLine}\nOpen: ${shareLink}`;
+
+   try {
+      const { pdfFile, fileName } = await generateLetterPdfFile(letter);
+
+      const transientUrl = URL.createObjectURL(pdfFile);
+      let preparedFile: File;
+      try {
+         preparedFile = await preparePdfFileFromUrl(transientUrl, fileName || pdfFile.name || 'letter.pdf');
+      } finally {
+         URL.revokeObjectURL(transientUrl);
+      }
+
+      try {
+         const result = await executeNativeShare(preparedFile, subjectLine, shareText);
+         if (!result.shared) {
+            handleDesktopShareFallback(preparedFile, subjectLine, shareLink);
+            setShareError('Desktop share does not support file attach here. Mail opened + PDF downloaded.');
+         }
+      } catch (shareErr: any) {
+         if (shareErr?.name !== 'AbortError') {
+            handleDesktopShareFallback(preparedFile, subjectLine, shareLink);
+            setShareError('Desktop target rejected browser share. Mail opened + PDF downloaded.');
+         }
+      }
+   } catch (err: any) {
+      setShareError(`Share failed: ${err?.message || 'Unknown error.'}`);
+   } finally {
+      setSharingLetterId(null);
+      setPdfRenderData(null);
+   }
+};
+
+
+   ========================================
+   ANDROID APK LOGIN RETURN (BROWSER -> APP)
+   ========================================
+
+   Problem
+   - In APK, Microsoft login opens external browser.
+   - After successful login, app was not opening back automatically.
+
+   What I enabled
+   1) Native redirect URI for Android
+       - Using custom scheme redirect URI: com.sepl.emp://auth
+       - On web: normal redirect stays ${window.location.origin}/login
+
+   2) Android deep-link intent filter
+       - Added VIEW + BROWSABLE intent filter in AndroidManifest.xml
+       - Host: auth
+       - Scheme: com.sepl.emp
+
+   3) Capacitor app URL callback handling
+       - Added App.addListener('appUrlOpen', ...)
+       - On callback URL, call MSAL handleRedirectPromise(hash)
+       - Complete backend login flow after MSAL result
+
+
+   Technology used for APK return flow
+   - Capacitor (native platform detection + deep-link callback)
+   - Android intent filter (custom URL scheme handling)
+   - MSAL Browser SDK (redirect callback token handling)
+   - React + TypeScript (login orchestration)
+
+
+   Files updated for this
+   - frontend/src/config/msal.ts
+   - frontend/src/pages/LoginPage.tsx
+   - frontend/android/app/src/main/AndroidManifest.xml
+
+
+   Basic Code (APK login return)
+
+   1) Native/web redirect URI selection (msal.ts)
+
+   import { Capacitor } from '@capacitor/core';
+
+   const webRedirectUri = process.env.REACT_APP_REDIRECT_URI || `${window.location.origin}/login`;
+   const nativeRedirectUri = process.env.REACT_APP_NATIVE_REDIRECT_URI || 'com.sepl.emp://auth';
+   const redirectUri = Capacitor.isNativePlatform() ? nativeRedirectUri : webRedirectUri;
+
+   export const msalConfig: Configuration = {
+      auth: {
+         clientId,
+         authority,
+         redirectUri,
+         navigateToLoginRequestUrl: false,
+      },
+      ...
+   };
+
+
+   2) Android Manifest intent filter (MainActivity)
+
+   <intent-filter>
+      <action android:name="android.intent.action.VIEW" />
+      <category android:name="android.intent.category.DEFAULT" />
+      <category android:name="android.intent.category.BROWSABLE" />
+      <data
+            android:scheme="@string/custom_url_scheme"
+            android:host="auth" />
+   </intent-filter>
+
+
+   3) Capacitor appUrlOpen callback processing (LoginPage.tsx)
+
+   import { App as CapacitorApp, URLOpenListenerEvent } from '@capacitor/app';
+
+   const processNativeCallbackUrl = async (callbackUrl?: string | null) => {
+      if (!callbackUrl) return;
+
+      const hasAuthPayload = /[#?](code|error)=/i.test(callbackUrl);
+      if (!hasAuthPayload) return;
+
+      const parsedUrl = new URL(callbackUrl);
+      const hashFromUrl = parsedUrl.hash
+         ? parsedUrl.hash
+         : parsedUrl.search
+            ? `#${parsedUrl.search.replace(/^\?/, '')}`
+            : undefined;
+
+      const redirectResult = await instance.handleRedirectPromise(hashFromUrl);
+      if (!redirectResult) return;
+
+      await completeMicrosoftSignIn(redirectResult);
+   };
+
+   CapacitorApp.addListener('appUrlOpen', async (event: URLOpenListenerEvent) => {
+      await processNativeCallbackUrl(event?.url);
+   });
+
+
+   4) Native login start
+
+   if (Capacitor.isNativePlatform()) {
+      await instance.loginRedirect(loginRequest);
+      return;
+   }
+
+
+   Required Azure App Registration setting
+   - Add redirect URI under Mobile/Desktop:
+      com.sepl.emp://auth
+
+
+   End-to-end APK login flow
+   A) User taps "Sign in with Microsoft" in app
+   B) App calls loginRedirect(), browser opens Microsoft login
+   C) Microsoft redirects to com.sepl.emp://auth#code=...
+   D) Android intent filter captures URL and re-opens app
+   E) appUrlOpen listener receives URL
+   F) MSAL handleRedirectPromise() resolves token
+   G) Backend callback runs, session/token stored, user navigates to dashboard

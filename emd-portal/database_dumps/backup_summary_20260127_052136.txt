@@ -1,0 +1,31 @@
+=== Database Backup Tue Jan 27 05:21:36 UTC 2026 ===
+[+] Backup directory: /home/vikas/Desktop/easyreminder/database_dumps
+[+] Backing up primary database: easyreminder
+[+] ✓ Primary DB backup: /home/vikas/Desktop/easyreminder/database_dumps/easyreminder.sql (128K)
+[+] Backing up funnel database: funnel
+[+] ✓ Funnel DB backup: /home/vikas/Desktop/easyreminder/database_dumps/funnel.sql (664K)
+
+=== Backup Summary ===
+Timestamp: 20260127_052136
+Location: /home/vikas/Desktop/easyreminder/database_dumps
+
+Files created:
+- easyreminder.sql
+funnel.sql
+
+Databases backed up:
+  Primary: easyreminder (host: localhost, user: root)
+  Funnel:  funnel (host: localhost, user: root)
+
+To migrate to new VM:
+1. Copy the entire /home/vikas/Desktop/easyreminder folder to the new VM
+2. SSH into new VM as 'vikas' user
+3. Run: bash /home/vikas/Desktop/easyreminder/scripts/migrate_to_new_vm.sh
+
+The migration script will:
+- Install Node.js, PM2, Nginx, MySQL
+- Create databases and users
+- Import these SQL dumps automatically
+- Build and start all services
+[+] ✓ Backup complete!
+[+] Summary saved to: /home/vikas/Desktop/easyreminder/database_dumps/backup_summary_20260127_052136.txt

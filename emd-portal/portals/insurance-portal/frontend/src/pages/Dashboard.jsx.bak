@@ -1,0 +1,362 @@
+import React, { useState, useEffect } from 'react';
+import { Chart as ChartJS, ArcElement, CategoryScale, LinearScale, BarElement, LineElement, PointElement, Title, Tooltip, Legend } from 'chart.js';
+import { Pie, Bar, Line } from 'react-chartjs-2';
+import Layout from '../components/Layout';
+import StatsCard from '../components/StatsCard';
+import { analyticsService } from '../services/analytics.service';
+import paymentService from '../services/payment.service';
+import { useAuth } from '../context/AuthContext';
+import { formatCurrency, formatDate } from '../utils/helpers';
+import { FaFileAlt, FaShieldAlt, FaRupeeSign, FaExclamationTriangle, FaCreditCard } from 'react-icons/fa';
+
+ChartJS.register(ArcElement, CategoryScale, LinearScale, BarElement, LineElement, PointElement, Title, Tooltip, Legend);
+
+const Dashboard = () => {
+  const [analytics, setAnalytics] = useState(null);
+  const [paymentAnalytics, setPaymentAnalytics] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const { user, isAdmin } = useAuth();
+
+  useEffect(() => {
+    loadAnalytics();
+    loadPaymentAnalytics();
+  }, []);
+
+  const loadAnalytics = async () => {
+    try {
+      const data = await analyticsService.getDashboardAnalytics();
+      setAnalytics(data);
+    } catch (error) {
+      console.error('Error loading analytics:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const loadPaymentAnalytics = async () => {
+    try {
+      const data = await paymentService.getPaymentAnalytics();
+      setPaymentAnalytics(data);
+    } catch (error) {
+      console.error('Error loading payment analytics:', error);
+    }
+  };
+
+  if (loading) {
+    return (
+      <Layout>
+        <div className="flex items-center justify-center h-64">
+          <div className="text-xl">Loading...</div>
+        </div>
+      </Layout>
+    );
+  }
+
+  const policyTypeData = {
+    labels: analytics?.policyDistribution.map(p => p.policy_type) || [],
+    datasets: [
+      {
+        data: analytics?.policyDistribution.map(p => p.count) || [],
+        backgroundColor: [
+        policyTypeOptions = {
+    maintainAspectRatio: false,
+    plugins: {
+      tooltip: {
+        callbacks: {
+          label: function(context) {
+            const distribution = analytics?.policyDistribution[context.dataIndex];
+            return [
+              `Policies: ${distribution.count}`,
+              `Coverage: ${formatCurrency(distribution.total_coverage)}`,
+              `Premium: ${formatCurrency(distribution.total_premium)}/year`
+            ];
+          }
+        }
+      }
+    }
+  };
+
+  const coverageData = {
+    labels: analytics?.policyDistribution.map(p => p.policy_type) || [],
+    datasets: [
+      {
+        label: 'Coverage Amount',
+        data: analytics?.policyDistribution.map(p => p.total_coverage) || [],
+        backgroundColor: '#3b82f6',
+      },
+      {
+        label: 'Annual Premium',
+        data: analytics?.policyDistribution.map(p => p.total_premium) || [],
+        backgroundColor: '#10b981',
+      },
+    ],
+  };
+
+  const coverageOptions = {
+    maintainAspectRatio: false,
+    scales: {5 gap-6">
+          <StatsCard
+            title="Total Policies"
+            value={analytics?.totalPolicies || 0}
+            icon={FaFileAlt}
+            color="blue"
+          />
+          <StatsCard
+            title="Total Coverage"
+            value={analytics?.totalCoverage || 0}
+            icon={FaShieldAlt}
+            color="green"
+          />
+          <StatsCard
+            title="Annual Premium"
+            value={analytics?.totalAnnualPremium || 0}
+            icon={FaRupeeSign}
+            color="orange"
+          />
+          <StatsCard
+            title="Total Paid"
+            value={paymentAnalytics?.totalAmount || 0}
+            icon={FaCreditCard}
+            color="purple"
+            subtitle={`${paymentAnalytics?.totalPayments || 0} payments`}
+
+  // Payment by mode chart
+  const paymentModeData = {
+    labels: Policy Charts */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="card">
+            <h3 className="text-lg font-semibold mb-4">Policy Distribution</h3>
+            <p className="text-sm text-gray-600 mb-4">Hover to see coverage & premium details</p>
+            {analytics?.policyDistribution?.length > 0 ? (
+              <div className="h-64 flex items-center justify-center">
+                <Pie data={policyTypeData} options={policyTypeOptions} />
+              </div>
+            ) : (
+              <p className="text-gray-500 text-center py-8">No policies yet</p>
+            )}
+          </div>
+
+          <div className="card">
+            <h3 className="text-lg font-semibold mb-4">Coverage & Premium by Type</h3>
+            <p className="text-sm text-gray-600 mb-4">Compare coverage amount vs annual premium</p>
+            {analytics?.policyDistribution?.length > 0 ? (
+              <div className="h-64">
+                <Bar data={coverageData} options={coverageOptions} />
+              </div>
+            ) : (
+              <p className="text-gray-500 text-center py-8">No policies yet</p>
+            )}
+          </div>
+        </div>
+
+        {/* Payment Charts */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="card">
+            <h3 className="text-lg font-semibold mb-4">Payment by Mode</h3>
+            <p className="text-sm text-gray-600 mb-4">Total amount paid through each payment method</p>
+            {paymentAnalytics?.paymentsByMode?.length > 0 ? (
+              <div className="h-64 flex items-center justify-center">
+                <Pie data={paymentModeData} options={paymentModeOptions} />
+              </div>
+            ) : (
+              <p className="text-gray-500 text-center py-8">No payment history yet</p>
+            )}
+          </div>
+
+          <div className="card">
+            <h3 className="text-lg font-semibold mb-4">Payment History (Last 12 Months)</h3>
+            <p className="text-sm text-gray-600 mb-4">Monthly payment trends over time</p>
+            {paymentAnalytics?.monthlyTrends?.length > 0 ? (
+              <div className="h-64">
+                <Line data={monthlyPaymentData} options={monthlyPaymentOptions} />
+              </div>
+            ) : (
+              <p className="text-gray-500 text-center py-8">No payment history
+
+  // Monthly payment trend chart
+  const monthlyPaymentData = {
+    labels: paymentAnalytics?.monthlyTrends.map(t => {
+      const [year, month] = t.month.split('-');
+      const date = new Date(year, month - 1);
+      return date.toLocaleDateString('en-IN', { month: 'short', year: 'numeric' });
+    }) || [],
+    datasets: [
+      {
+        label: 'Payment Amount',
+        data: paymentAnalytics?.monthlyTrends.map(t => t.total_amount) || [],
+        borderColor: '#3b82f6',
+        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+        fill: true,
+        tension: 0.4,
+      },
+    ],
+  };
+
+  const monthlyPaymentOptions = {
+    maintainAspectRatio: false,
+    scales: {
+      y: {
+        beginAtZero: true,
+        ticks: {
+          callback: (value) => formatCurrency(value),
+        },
+      },
+    },
+    plugins: {
+      tooltip: {
+        callbacks: {
+          label: function(context) {
+            const trend = paymentAnalytics?.monthlyTrends[context.dataIndex];
+            return [
+              `Amount: ${formatCurrency(trend.total_amount)}`,
+              `Payments: ${trend.count}`
+            ];
+          }
+        }
+      }
+    }
+  };
+
+  const coverageData = {
+    labels: analytics?.policyDistribution.map(p => p.policy_type) || [],
+    datasets: [
+      {
+        label: 'Coverage Amount',
+        data: analytics?.policyDistribution.map(p => p.total_coverage) || [],
+        backgroundColor: '#3b82f6',
+      },
+    ],
+  };
+
+  return (
+    <Layout>
+      <div className="space-y-6">
+        {/* Header */}
+        <div>
+          <h1 className="text-3xl font-bold text-gray-900">
+            Welcome back, {user?.firstName}!
+          </h1>
+          <p className="text-gray-600 mt-1">
+            {isAdmin() ? 'Overview of your family insurance portfolio' : 'Your insurance portfolio overview'}
+          </p>
+        </div>
+
+        {/* Stats Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <StatsCard
+            title="Total Policies"
+            value={analytics?.totalPolicies || 0}
+            icon={FaFileAlt}
+            color="blue"
+          />
+          <StatsCard
+            title="Total Coverage"
+            value={analytics?.totalCoverage || 0}
+            icon={FaShieldAlt}
+            color="green"
+          />
+          <StatsCard
+            title="Annual Premium"
+            value={analytics?.totalAnnualPremium || 0}
+            icon={FaRupeeSign}
+            color="orange"
+          />
+          <StatsCard
+            title="Renewals Due"
+            value={analytics?.upcomingRenewals?.length || 0}
+            icon={FaExclamationTriangle}
+            color="primary"
+            subtitle="Next 60 days"
+          />
+        </div>
+
+        {/* Charts */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="card">
+            <h3 className="text-lg font-semibold mb-4">Policy Distribution</h3>
+            {analytics?.policyDistribution?.length > 0 ? (
+              <div className="h-64 flex items-center justify-center">
+                <Pie data={policyTypeData} options={{ maintainAspectRatio: false }} />
+              </div>
+            ) : (
+              <p className="text-gray-500 text-center py-8">No policies yet</p>
+            )}
+          </div>
+
+          <div className="card">
+            <h3 className="text-lg font-semibold mb-4">Coverage by Type</h3>
+            {analytics?.policyDistribution?.length > 0 ? (
+              <div className="h-64">
+                <Bar
+                  data={coverageData}
+                  options={{
+                    maintainAspectRatio: false,
+                    scales: {
+                      y: {
+                        beginAtZero: true,
+                        ticks: {
+                          callback: (value) => formatCurrency(value),
+                        },
+                      },
+                    },
+                  }}
+                />
+              </div>
+            ) : (
+              <p className="text-gray-500 text-center py-8">No policies yet</p>
+            )}
+          </div>
+        </div>
+
+        {/* Upcoming Renewals */}
+        <div className="card">
+          <h3 className="text-lg font-semibold mb-4">Upcoming Renewals</h3>
+          {analytics?.upcomingRenewals?.length > 0 ? (
+            <div className="overflow-x-auto">
+              <table className="min-w-full divide-y divide-gray-200">
+                <thead className="bg-gray-50">
+                  <tr>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Policy</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Type</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Insurer</th>
+                    {isAdmin() && (
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Member</th>
+                    )}
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Expiry Date</th>
+                  </tr>
+                </thead>
+                <tbody className="bg-white divide-y divide-gray-200">
+                  {analytics.upcomingRenewals.map((renewal) => (
+                    <tr key={renewal.id}>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                        {renewal.policy_number}
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        {renewal.policy_type}
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        {renewal.insurer_name}
+                      </td>
+                      {isAdmin() && (
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                          {renewal.first_name} {renewal.last_name}
+                        </td>
+                      )}
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        {formatDate(renewal.expiry_date)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <p className="text-gray-500 text-center py-8">No upcoming renewals</p>
+          )}
+        </div>
+      </div>
+    </Layout>
+  );
+};
+
+export default Dashboard;

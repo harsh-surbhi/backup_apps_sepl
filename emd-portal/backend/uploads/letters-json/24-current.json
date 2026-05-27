@@ -1,0 +1,18 @@
+{
+  "id": 24,
+  "serial_number": null,
+  "letter_number": null,
+  "subject": "Policy cover letter",
+  "file_name": "Policy cover letter",
+  "letter_date": "2026-05-15T00:00:00.000Z",
+  "department": "General",
+  "status": "draft",
+  "tags": [],
+  "assigned_signatory_user_id": null,
+  "body_html": "<p></p><p></p><p></p><p><span style=\"color:rgb(27, 58, 107)\"><strong>A Message from the Director</strong></span></p><p></p><p></p><p><span style=\"color:rgb(27, 58, 107)\"><strong>Dear Employees,</strong></span></p><p style=\"text-align:justify\"><span>It is with great pride and a deep sense of responsibility that I present to you our Company Policy Manual, a document that reflects our collective commitment to building a workplace founded on integrity, respect, fairness, and excellence.</span></p><p style=\"text-align:justify\"><span>Our people are the cornerstone of everything we do. Every achievement, every milestone, and every success we have celebrated as an organisation has been made possible by the dedication, talent, and hard work of each one of you. This policy manual has been thoughtfully designed to ensure that every member of our team is guided by a clear, transparent, and equitable set of standards that govern our professional conduct and working relationships.</span></p><p style=\"text-align:justify\"><span style=\"color:rgb(27, 58, 107)\"><strong><em>“These policies are not merely rules to be followed — they are the values we live by, the promises we make to one another, and the foundation upon which we build a culture of trust and mutual respect.”</em></strong></span></p><p style=\"text-align:justify\"><span>I encourage each of you to read this manual carefully, as it will guide you in your roles and help foster a productive work environment. These policies will continue to evolve with our growth, and your feedback is always welcome. Together, let us uphold these principles and build an organisation we are all proud to be a part of.</span></p><p style=\"text-align:justify\"></p><p><span style=\"color:rgb(85, 85, 85)\"><em>With warm regards and best wishes,</em></span></p><p></p><p></p><p></p><p></p><p></p><p></p><p></p><p></p><p><span style=\"color:rgb(27, 58, 107)\"><strong>Mukesh Agarwal</strong></span></p><p><span><strong>Director</strong></span></p><p><span>Surbhi Electronet Private Limited</span></p><p></p><span class=\"sepl-signature-config-%7B%22markAllPages%22%3Afalse%2C%22base%22%3A%7B%22pageIndex%22%3A0%2C%22x%22%3A59%2C%22y%22%3A738%2C%22width%22%3A168%2C%22height%22%3A140%2C%22leftPct%22%3A7.4307%2C%22topPct%22%3A65.7754%2C%22widthPct%22%3A21.1587%2C%22heightPct%22%3A12.4777%7D%2C%22overrides%22%3A%7B%7D%2C%22skippedPages%22%3A%5B%5D%7D\"></span>",
+  "letterhead_html": "\n  <div style=\"margin: 0; padding: 0; line-height: 0;\">\n    <img src=\"/letters/letterhead.png\" alt=\"Letter Head\" style=\"display: block; width: 100%; height: auto; margin: 0; padding: 0;\" />\n  </div>\n",
+  "footer_html": "\n  <div style=\"margin: 0; padding: 0; line-height: 0;\">\n    <img src=\"/letters/letterfooter.png\" alt=\"Letter Footer\" style=\"display: block; width: 100%; height: auto; margin: 0; padding: 0;\" />\n  </div>\n",
+  "approved_signature_html": null,
+  "qr_code_data": null,
+  "updated_at": "2026-05-15T11:20:58.000Z"
+}

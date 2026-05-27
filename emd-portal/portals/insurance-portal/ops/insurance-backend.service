@@ -1,0 +1,15 @@
+[Unit]
+Description=Family Insurance Backend
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/vikas/Desktop/insuranceportal/backend
+ExecStart=/usr/bin/node /home/vikas/Desktop/insuranceportal/backend/server.js
+EnvironmentFile=/home/vikas/Desktop/insuranceportal/backend/.env
+Restart=always
+User=vikas
+Group=vikas
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Local Mail Server</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .header {
+      background: white;
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    .header h1 {
+      color: #333;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .header p {
+      color: #666;
+      font-size: 14px;
+    }
+
+    .config-box {
+      background: #f5f5f5;
+      padding: 20px;
+      border-radius: 8px;
+      margin: 20px 0;
+      border-left: 4px solid #667eea;
+    }
+
+    .config-box h3 {
+      color: #333;
+      margin-bottom: 10px;
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .config-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid #ddd;
+      font-family: 'Courier New', monospace;
+      font-size: 13px;
+    }
+
+    .config-item:last-child {
+      border-bottom: none;
+    }
+
+    .config-key {
+      color: #667eea;
+      font-weight: bold;
+    }
+
+    .config-value {
+      color: #333;
+      background: white;
+      padding: 4px 8px;
+      border-radius: 3px;
+    }
+
+    .emails-container {
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      overflow: hidden;
+    }
+
+    .emails-header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 20px 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .emails-header h2 {
+      font-size: 20px;
+    }
+
+    .email-count {
+      background: rgba(255,255,255,0.2);
+      padding: 5px 15px;
+      border-radius: 20px;
+      font-size: 14px;
+    }
+
+    .emails-list {
+      max-height: 600px;
+      overflow-y: auto;
+    }
+
+    .email-item {
+      border-bottom: 1px solid #eee;
+      padding: 15px 20px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .email-item:hover {
+      background: #f9f9f9;
+    }
+
+    .email-item.active {
+      background: #f0f7ff;
+      border-left: 4px solid #667eea;
+    }
+
+    .email-from {
+      font-weight: bold;
+      color: #333;
+      margin-bottom: 5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .email-subject {
+      color: #666;
+      font-size: 13px;
+      margin-bottom: 3px;
+    }
+
+    .email-time {
+      color: #999;
+      font-size: 12px;
+    }
+
+    .delete-btn {
+      background: #ff4757;
+      color: white;
+      border: none;
+      padding: 4px 8px;
+      border-radius: 3px;
+      cursor: pointer;
+      font-size: 12px;
+      transition: all 0.2s;
+    }
+
+    .delete-btn:hover {
+      background: #ff3838;
+    }
+
+    .email-detail {
+      background: white;
+      padding: 30px;
+      border-left: 1px solid #eee;
+      display: none;
+    }
+
+    .email-detail.active {
+      display: block;
+    }
+
+    .detail-header {
+      margin-bottom: 20px;
+      padding-bottom: 20px;
+      border-bottom: 2px solid #eee;
+    }
+
+    .detail-row {
+      display: flex;
+      padding: 10px 0;
+      border-bottom: 1px solid #f0f0f0;
+    }
+
+    .detail-label {
+      font-weight: bold;
+      color: #667eea;
+      min-width: 80px;
+      flex-shrink: 0;
+    }
+
+    .detail-value {
+      color: #333;
+      word-break: break-all;
+      flex: 1;
+    }
+
+    .email-body {
+      background: #f9f9f9;
+      padding: 15px;
+      border-radius: 5px;
+      font-family: 'Courier New', monospace;
+      font-size: 12px;
+      color: #333;
+      max-height: 400px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px 30px;
+      color: #999;
+    }
+
+    .empty-state-icon {
+      font-size: 48px;
+      margin-bottom: 10px;
+    }
+
+    .toolbar {
+      padding: 20px 30px;
+      background: #f5f5f5;
+      display: flex;
+      gap: 10px;
+      border-bottom: 1px solid #eee;
+    }
+
+    .btn {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 13px;
+      transition: all 0.2s;
+      font-weight: 500;
+    }
+
+    .btn-primary {
+      background: #667eea;
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: #5568d3;
+    }
+
+    .btn-danger {
+      background: #ff4757;
+      color: white;
+    }
+
+    .btn-danger:hover {
+      background: #ff3838;
+    }
+
+    .main-content {
+      display: flex;
+      gap: 0;
+      background: white;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      max-height: 700px;
+    }
+
+    .emails-section {
+      flex: 0 0 350px;
+      border-right: 1px solid #eee;
+      overflow-y: auto;
+    }
+
+    .details-section {
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    @media (max-width: 768px) {
+      .main-content {
+        flex-direction: column;
+      }
+
+      .emails-section {
+        flex: 0 0 auto;
+        max-height: 300px;
+        border-right: none;
+        border-bottom: 1px solid #eee;
+      }
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #10b981;
+      color: white;
+      padding: 15px 20px;
+      border-radius: 5px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+      animation: slideIn 0.3s ease;
+    }
+
+    @keyframes slideIn {
+      from {
+        transform: translateX(400px);
+        opacity: 0;
+      }
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>📧 Local Mail Server</h1>
+      <p>Development Email Testing Interface</p>
+      
+      <div class="config-box">
+        <h3>SMTP Configuration</h3>
+        <div class="config-item">
+          <span class="config-key">Host:</span>
+          <span class="config-value">localhost</span>
+        </div>
+        <div class="config-item">
+          <span class="config-key">Port:</span>
+          <span class="config-value">1025</span>
+        </div>
+        <div class="config-item">
+          <span class="config-key">Auth:</span>
+          <span class="config-value">Not required</span>
+        </div>
+        <div class="config-item">
+          <span class="config-key">Secure:</span>
+          <span class="config-value">false</span>
+        </div>
+      </div>
+
+      <div class="config-box">
+        <h3>Web API (JSON)</h3>
+        <div class="config-item">
+          <span class="config-key">Get all:</span>
+          <span class="config-value">GET http://localhost:3005/api/emails</span>
+        </div>
+        <div class="config-item">
+          <span class="config-key">Get email:</span>
+          <span class="config-value">GET http://localhost:3005/api/emails/:id</span>
+        </div>
+        <div class="config-item">
+          <span class="config-key">Delete email:</span>
+          <span class="config-value">DELETE http://localhost:3005/api/emails/:id</span>
+        </div>
+        <div class="config-item">
+          <span class="config-key">Clear all:</span>
+          <span class="config-value">DELETE http://localhost:3005/api/emails</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="emails-container">
+      <div class="emails-header">
+        <h2>Received Emails</h2>
+        <div class="email-count"><span id="emailCount">0</span> emails</div>
+      </div>
+
+      <div class="toolbar">
+        <button class="btn btn-danger" onclick="clearAllEmails()">Clear All</button>
+        <button class="btn btn-primary" onclick="refreshEmails()">Refresh</button>
+      </div>
+
+      <div class="main-content">
+        <div class="emails-section">
+          <div id="emailsList" class="emails-list"></div>
+        </div>
+        <div class="details-section">
+          <div id="emailDetail" class="email-detail">
+            <div class="empty-state">
+              <div class="empty-state-icon">👈</div>
+              <p>Select an email to view details</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let emails = [];
+    let selectedId = null;
+
+    async function loadEmails() {
+      try {
+        const response = await fetch('/api/emails');
+        emails = await response.json();
+        renderEmails();
+        document.getElementById('emailCount').textContent = emails.length;
+      } catch (error) {
+        console.error('Error loading emails:', error);
+      }
+    }
+
+    function renderEmails() {
+      const list = document.getElementById('emailsList');
+      
+      if (emails.length === 0) {
+        list.innerHTML = '<div class="empty-state"><div class="empty-state-icon">📭</div><p>No emails yet</p></div>';
+        return;
+      }
+
+      list.innerHTML = emails.map(email => `
+        <div class="email-item ${email.id === selectedId ? 'active' : ''}" onclick="selectEmail(${email.id})">
+          <div class="email-from">
+            <span>${email.from}</span>
+            <button class="delete-btn" onclick="deleteEmail(${email.id}, event)">Delete</button>
+          </div>
+          <div class="email-subject">${email.subject}</div>
+          <div class="email-time">${new Date(email.timestamp).toLocaleString()}</div>
+        </div>
+      `).join('');
+    }
+
+    function selectEmail(id) {
+      selectedId = id;
+      const email = emails.find(e => e.id === id);
+      
+      const detail = document.getElementById('emailDetail');
+      detail.innerHTML = `
+        <div class="detail-header">
+          <h3>${email.subject}</h3>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">From:</span>
+          <span class="detail-value">${email.from}</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">To:</span>
+          <span class="detail-value">${email.to}</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Time:</span>
+          <span class="detail-value">${new Date(email.timestamp).toLocaleString()}</span>
+        </div>
+        <div style="margin-top: 20px; padding-top: 20px; border-top: 2px solid #eee;">
+          <h4 style="margin-bottom: 10px; color: #333;">Body:</h4>
+          <div class="email-body">${email.body}</div>
+        </div>
+      `;
+      
+      detail.classList.add('active');
+      renderEmails();
+    }
+
+    async function deleteEmail(id, event) {
+      event.stopPropagation();
+      if (confirm('Delete this email?')) {
+        try {
+          await fetch(`/api/emails/${id}`, { method: 'DELETE' });
+          if (selectedId === id) {
+            selectedId = null;
+            document.getElementById('emailDetail').innerHTML = '<div class="empty-state"><div class="empty-state-icon">👈</div><p>Select an email to view details</p></div>';
+          }
+          await loadEmails();
+          showToast('Email deleted');
+        } catch (error) {
+          console.error('Error deleting email:', error);
+        }
+      }
+    }
+
+    async function clearAllEmails() {
+      if (confirm('Delete ALL emails? This cannot be undone.')) {
+        try {
+          await fetch('/api/emails', { method: 'DELETE' });
+          selectedId = null;
+          document.getElementById('emailDetail').innerHTML = '<div class="empty-state"><div class="empty-state-icon">👈</div><p>Select an email to view details</p></div>';
+          await loadEmails();
+          showToast('All emails cleared');
+        } catch (error) {
+          console.error('Error clearing emails:', error);
+        }
+      }
+    }
+
+    function refreshEmails() {
+      loadEmails();
+      showToast('Refreshed');
+    }
+
+    function showToast(message) {
+      const toast = document.createElement('div');
+      toast.className = 'toast';
+      toast.textContent = message;
+      document.body.appendChild(toast);
+      setTimeout(() => toast.remove(), 2000);
+    }
+
+    // Auto-refresh every 2 seconds
+    setInterval(loadEmails, 2000);
+
+    // Initial load
+    loadEmails();
+  </script>
+</body>
+</html>

@@ -1,0 +1,648 @@
+{
+  "motor_insurance": {
+    "category_id": 7,
+    "category_name": "Motor Insurance",
+    "subcategories": [
+      {
+        "id": 40,
+        "name": "Car Insurance",
+        "description": "Insurance coverage for automobiles and personal cars",
+        "form_type": "specialized",
+        "fields": [
+          {
+            "name": "policy_number",
+            "type": "text",
+            "required": true,
+            "label": "Policy Number",
+            "placeholder": "Enter policy number",
+            "validation": "alphanumeric",
+            "maxLength": 20
+          },
+          {
+            "name": "insurer_name",
+            "type": "select",
+            "required": true,
+            "label": "Insurer Name",
+            "source": "insurers",
+            "validation": "non-empty"
+          },
+          {
+            "name": "agency_name",
+            "type": "select",
+            "required": false,
+            "label": "Agency Name",
+            "source": "agencies",
+            "autoFill": ["agent_name", "agent_country_code", "agent_number", "agent_email"],
+            "validation": "none"
+          },
+          {
+            "name": "policy_holder_name",
+            "type": "text",
+            "required": true,
+            "label": "Policy Holder Name",
+            "placeholder": "Enter full name",
+            "maxLength": 100
+          },
+          {
+            "name": "vehicle_make",
+            "type": "text",
+            "required": true,
+            "label": "Vehicle Make",
+            "placeholder": "e.g., Maruti, Hyundai, Toyota",
+            "maxLength": 50
+          },
+          {
+            "name": "vehicle_model",
+            "type": "text",
+            "required": true,
+            "label": "Vehicle Model",
+            "placeholder": "e.g., Swift, Creta, Fortuner",
+            "maxLength": 50
+          },
+          {
+            "name": "registration_number",
+            "type": "text",
+            "required": true,
+            "label": "Registration Number",
+            "placeholder": "e.g., DL01AB1234",
+            "validation": "registration_format",
+            "maxLength": 20
+          },
+          {
+            "name": "chassis_number",
+            "type": "text",
+            "required": true,
+            "label": "Chassis Number",
+            "placeholder": "Enter chassis number",
+            "maxLength": 30
+          },
+          {
+            "name": "engine_number",
+            "type": "text",
+            "required": true,
+            "label": "Engine Number",
+            "placeholder": "Enter engine number",
+            "maxLength": 30
+          },
+          {
+            "name": "manufacture_year",
+            "type": "number",
+            "required": true,
+            "label": "Manufacture Year",
+            "placeholder": "YYYY",
+            "min": 1980,
+            "max": 2026
+          },
+          {
+            "name": "registration_date",
+            "type": "date",
+            "required": true,
+            "label": "Registration Date"
+          },
+          {
+            "name": "insurable_value",
+            "type": "number",
+            "required": true,
+            "label": "Insurable Value (₹)",
+            "placeholder": "Current market value",
+            "min": 0,
+            "step": 0.01
+          },
+          {
+            "name": "own_damage_cover",
+            "type": "select",
+            "required": true,
+            "label": "Own Damage Cover",
+            "options": ["Yes", "No", "Partial"],
+            "placeholder": "Select coverage type"
+          },
+          {
+            "name": "third_party_cover",
+            "type": "select",
+            "required": true,
+            "label": "Third Party Cover",
+            "options": ["Yes", "No"],
+            "placeholder": "Select coverage"
+          },
+          {
+            "name": "premium_amount",
+            "type": "number",
+            "required": true,
+            "label": "Premium Amount (₹)",
+            "placeholder": "Enter premium amount",
+            "min": 0,
+            "step": 0.01
+          },
+          {
+            "name": "start_date",
+            "type": "date",
+            "required": true,
+            "label": "Start Date"
+          },
+          {
+            "name": "end_date",
+            "type": "date",
+            "required": true,
+            "label": "End Date",
+            "validation": "after_start_date"
+          },
+          {
+            "name": "payment_method",
+            "type": "select",
+            "required": false,
+            "label": "Payment Method",
+            "options": ["Online", "Cheque", "NEFT", "Cash"]
+          },
+          {
+            "name": "contact_number",
+            "type": "tel",
+            "required": true,
+            "label": "Contact Number",
+            "placeholder": "10-digit number",
+            "validation": "phone",
+            "maxLength": 10
+          },
+          {
+            "name": "documents",
+            "type": "file",
+            "required": false,
+            "label": "Documents (PDF, JPG, PNG)",
+            "accept": [".pdf", ".jpg", ".jpeg", ".png"],
+            "maxSize": 5242880
+          }
+        ]
+      },
+      {
+        "id": 41,
+        "name": "Two-Wheeler Insurance",
+        "description": "Insurance for motorcycles, scooters, and two-wheeled vehicles",
+        "form_type": "specialized",
+        "fields": [
+          {
+            "name": "policy_number",
+            "type": "text",
+            "required": true,
+            "label": "Policy Number",
+            "placeholder": "Enter policy number",
+            "validation": "alphanumeric",
+            "maxLength": 20
+          },
+          {
+            "name": "insurer_name",
+            "type": "select",
+            "required": true,
+            "label": "Insurer Name",
+            "source": "insurers",
+            "validation": "non-empty"
+          },
+          {
+            "name": "agency_name",
+            "type": "select",
+            "required": false,
+            "label": "Agency Name",
+            "source": "agencies",
+            "autoFill": ["agent_name", "agent_country_code", "agent_number", "agent_email"]
+          },
+          {
+            "name": "policy_holder_name",
+            "type": "text",
+            "required": true,
+            "label": "Policy Holder Name",
+            "placeholder": "Enter full name",
+            "maxLength": 100
+          },
+          {
+            "name": "vehicle_make",
+            "type": "text",
+            "required": true,
+            "label": "Vehicle Make",
+            "placeholder": "e.g., Hero, Bajaj, Honda",
+            "maxLength": 50
+          },
+          {
+            "name": "vehicle_model",
+            "type": "text",
+            "required": true,
+            "label": "Vehicle Model",
+            "placeholder": "e.g., Splendor, Pulsar, CB Shine",
+            "maxLength": 50
+          },
+          {
+            "name": "registration_number",
+            "type": "text",
+            "required": true,
+            "label": "Registration Number",
+            "placeholder": "e.g., DL01AB1234",
+            "validation": "registration_format",
+            "maxLength": 20
+          },
+          {
+            "name": "engine_number",
+            "type": "text",
+            "required": true,
+            "label": "Engine Number",
+            "placeholder": "Enter engine number",
+            "maxLength": 30
+          },
+          {
+            "name": "manufacture_year",
+            "type": "number",
+            "required": true,
+            "label": "Manufacture Year",
+            "placeholder": "YYYY",
+            "min": 1980,
+            "max": 2026
+          },
+          {
+            "name": "insurable_value",
+            "type": "number",
+            "required": true,
+            "label": "Insurable Value (₹)",
+            "placeholder": "Current market value",
+            "min": 0,
+            "step": 0.01
+          },
+          {
+            "name": "premium_amount",
+            "type": "number",
+            "required": true,
+            "label": "Premium Amount (₹)",
+            "placeholder": "Enter premium amount",
+            "min": 0,
+            "step": 0.01
+          },
+          {
+            "name": "start_date",
+            "type": "date",
+            "required": true,
+            "label": "Start Date"
+          },
+          {
+            "name": "end_date",
+            "type": "date",
+            "required": true,
+            "label": "End Date",
+            "validation": "after_start_date"
+          },
+          {
+            "name": "contact_number",
+            "type": "tel",
+            "required": true,
+            "label": "Contact Number",
+            "placeholder": "10-digit number",
+            "validation": "phone",
+            "maxLength": 10
+          },
+          {
+            "name": "documents",
+            "type": "file",
+            "required": false,
+            "label": "Documents (PDF, JPG, PNG)",
+            "accept": [".pdf", ".jpg", ".jpeg", ".png"],
+            "maxSize": 5242880
+          }
+        ]
+      },
+      {
+        "id": 42,
+        "name": "Commercial Vehicle Insurance",
+        "description": "Insurance for commercial vehicles and fleet coverage",
+        "form_type": "specialized",
+        "fields": [
+          {
+            "name": "policy_number",
+            "type": "text",
+            "required": true,
+            "label": "Policy Number",
+            "placeholder": "Enter policy number",
+            "validation": "alphanumeric",
+            "maxLength": 20
+          },
+          {
+            "name": "insurer_name",
+            "type": "select",
+            "required": true,
+            "label": "Insurer Name",
+            "source": "insurers",
+            "validation": "non-empty"
+          },
+          {
+            "name": "agency_name",
+            "type": "select",
+            "required": false,
+            "label": "Agency Name",
+            "source": "agencies",
+            "autoFill": ["agent_name", "agent_country_code", "agent_number", "agent_email"]
+          },
+          {
+            "name": "policy_holder_name",
+            "type": "text",
+            "required": true,
+            "label": "Policy Holder Name",
+            "placeholder": "Enter full name",
+            "maxLength": 100
+          },
+          {
+            "name": "vehicle_type",
+            "type": "select",
+            "required": true,
+            "label": "Vehicle Type",
+            "options": ["Truck", "Bus", "Tempo", "Commercial Van", "Taxi", "Auto-Rickshaw", "Other"],
+            "placeholder": "Select vehicle type"
+          },
+          {
+            "name": "vehicle_make",
+            "type": "text",
+            "required": true,
+            "label": "Vehicle Make",
+            "placeholder": "e.g., Ashok Leyland, TATA, Mahindra",
+            "maxLength": 50
+          },
+          {
+            "name": "registration_number",
+            "type": "text",
+            "required": true,
+            "label": "Registration Number",
+            "placeholder": "e.g., DL01AB1234",
+            "validation": "registration_format",
+            "maxLength": 20
+          },
+          {
+            "name": "insurable_value",
+            "type": "number",
+            "required": true,
+            "label": "Insurable Value (₹)",
+            "placeholder": "Current market value",
+            "min": 0,
+            "step": 0.01
+          },
+          {
+            "name": "premium_amount",
+            "type": "number",
+            "required": true,
+            "label": "Premium Amount (₹)",
+            "placeholder": "Enter premium amount",
+            "min": 0,
+            "step": 0.01
+          },
+          {
+            "name": "start_date",
+            "type": "date",
+            "required": true,
+            "label": "Start Date"
+          },
+          {
+            "name": "end_date",
+            "type": "date",
+            "required": true,
+            "label": "End Date",
+            "validation": "after_start_date"
+          },
+          {
+            "name": "contact_number",
+            "type": "tel",
+            "required": true,
+            "label": "Contact Number",
+            "placeholder": "10-digit number",
+            "validation": "phone",
+            "maxLength": 10
+          },
+          {
+            "name": "documents",
+            "type": "file",
+            "required": false,
+            "label": "Documents (PDF, JPG, PNG)",
+            "accept": [".pdf", ".jpg", ".jpeg", ".png"],
+            "maxSize": 5242880
+          }
+        ]
+      },
+      {
+        "id": 43,
+        "name": "Third Party Only Insurance",
+        "description": "Third-party liability coverage for motor vehicles",
+        "form_type": "specialized",
+        "fields": [
+          {
+            "name": "policy_number",
+            "type": "text",
+            "required": true,
+            "label": "Policy Number",
+            "placeholder": "Enter policy number",
+            "validation": "alphanumeric",
+            "maxLength": 20
+          },
+          {
+            "name": "insurer_name",
+            "type": "select",
+            "required": true,
+            "label": "Insurer Name",
+            "source": "insurers",
+            "validation": "non-empty"
+          },
+          {
+            "name": "agency_name",
+            "type": "select",
+            "required": false,
+            "label": "Agency Name",
+            "source": "agencies",
+            "autoFill": ["agent_name", "agent_country_code", "agent_number", "agent_email"]
+          },
+          {
+            "name": "policy_holder_name",
+            "type": "text",
+            "required": true,
+            "label": "Policy Holder Name",
+            "placeholder": "Enter full name",
+            "maxLength": 100
+          },
+          {
+            "name": "vehicle_details",
+            "type": "textarea",
+            "required": true,
+            "label": "Vehicle Details",
+            "placeholder": "Enter vehicle make, model, and registration details",
+            "rows": 4,
+            "maxLength": 500
+          },
+          {
+            "name": "third_party_limit",
+            "type": "select",
+            "required": true,
+            "label": "Third Party Liability Limit",
+            "options": ["₹5 Lakhs", "₹10 Lakhs", "₹15 Lakhs", "₹20 Lakhs", "₹25 Lakhs", "₹50 Lakhs"],
+            "placeholder": "Select liability limit"
+          },
+          {
+            "name": "premium_amount",
+            "type": "number",
+            "required": true,
+            "label": "Premium Amount (₹)",
+            "placeholder": "Enter premium amount",
+            "min": 0,
+            "step": 0.01
+          },
+          {
+            "name": "start_date",
+            "type": "date",
+            "required": true,
+            "label": "Start Date"
+          },
+          {
+            "name": "end_date",
+            "type": "date",
+            "required": true,
+            "label": "End Date",
+            "validation": "after_start_date"
+          },
+          {
+            "name": "contact_number",
+            "type": "tel",
+            "required": true,
+            "label": "Contact Number",
+            "placeholder": "10-digit number",
+            "validation": "phone",
+            "maxLength": 10
+          },
+          {
+            "name": "documents",
+            "type": "file",
+            "required": false,
+            "label": "Documents (PDF, JPG, PNG)",
+            "accept": [".pdf", ".jpg", ".jpeg", ".png"],
+            "maxSize": 5242880
+          }
+        ]
+      },
+      {
+        "id": 44,
+        "name": "Comprehensive Insurance",
+        "description": "Full coverage with own damage and third party",
+        "form_type": "specialized",
+        "fields": [
+          {
+            "name": "policy_number",
+            "type": "text",
+            "required": true,
+            "label": "Policy Number",
+            "placeholder": "Enter policy number",
+            "validation": "alphanumeric",
+            "maxLength": 20
+          },
+          {
+            "name": "insurer_name",
+            "type": "select",
+            "required": true,
+            "label": "Insurer Name",
+            "source": "insurers",
+            "validation": "non-empty"
+          },
+          {
+            "name": "agency_name",
+            "type": "select",
+            "required": false,
+            "label": "Agency Name",
+            "source": "agencies",
+            "autoFill": ["agent_name", "agent_country_code", "agent_number", "agent_email"]
+          },
+          {
+            "name": "policy_holder_name",
+            "type": "text",
+            "required": true,
+            "label": "Policy Holder Name",
+            "placeholder": "Enter full name",
+            "maxLength": 100
+          },
+          {
+            "name": "vehicle_make",
+            "type": "text",
+            "required": true,
+            "label": "Vehicle Make",
+            "placeholder": "e.g., Maruti, Hyundai, Toyota",
+            "maxLength": 50
+          },
+          {
+            "name": "vehicle_model",
+            "type": "text",
+            "required": true,
+            "label": "Vehicle Model",
+            "placeholder": "e.g., Swift, Creta, Fortuner",
+            "maxLength": 50
+          },
+          {
+            "name": "registration_number",
+            "type": "text",
+            "required": true,
+            "label": "Registration Number",
+            "placeholder": "e.g., DL01AB1234",
+            "validation": "registration_format",
+            "maxLength": 20
+          },
+          {
+            "name": "insurable_value",
+            "type": "number",
+            "required": true,
+            "label": "Insurable Value (₹)",
+            "placeholder": "Current market value",
+            "min": 0,
+            "step": 0.01
+          },
+          {
+            "name": "deductible",
+            "type": "select",
+            "required": true,
+            "label": "Deductible Amount",
+            "options": ["₹0", "₹5000", "₹10000", "₹15000", "₹20000"],
+            "placeholder": "Select deductible"
+          },
+          {
+            "name": "premium_amount",
+            "type": "number",
+            "required": true,
+            "label": "Premium Amount (₹)",
+            "placeholder": "Enter premium amount",
+            "min": 0,
+            "step": 0.01
+          },
+          {
+            "name": "start_date",
+            "type": "date",
+            "required": true,
+            "label": "Start Date"
+          },
+          {
+            "name": "end_date",
+            "type": "date",
+            "required": true,
+            "label": "End Date",
+            "validation": "after_start_date"
+          },
+          {
+            "name": "payment_method",
+            "type": "select",
+            "required": false,
+            "label": "Payment Method",
+            "options": ["Online", "Cheque", "NEFT", "Cash"]
+          },
+          {
+            "name": "contact_number",
+            "type": "tel",
+            "required": true,
+            "label": "Contact Number",
+            "placeholder": "10-digit number",
+            "validation": "phone",
+            "maxLength": 10
+          },
+          {
+            "name": "documents",
+            "type": "file",
+            "required": false,
+            "label": "Documents (PDF, JPG, PNG)",
+            "accept": [".pdf", ".jpg", ".jpeg", ".png"],
+            "maxSize": 5242880
+          }
+        ]
+      }
+    ]
+  }
+}
